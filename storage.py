@@ -15,6 +15,9 @@ def load():
     data.setdefault("ekonomi", {})
     data.setdefault("tickets", {})
     data.setdefault("sunucular", {})
+    data.setdefault("kayitlar", {})
+    data.setdefault("etkinlikler", [])
+    data.setdefault("cekilisler", {})
     return data
 
 

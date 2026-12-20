@@ -25,6 +25,11 @@ ANIMAL_INFO = {
 DAILY_REWARD = 500
 DAILY_COOLDOWN = 24 * 3600
 WORK_COOLDOWN = 3600
+FISH_COOLDOWN = 30 * 60
+MINE_COOLDOWN = 45 * 60
+DAILY_STREAK_BONUS = 100
+DAILY_STREAK_BONUS_MAX = 600
+DAILY_STREAK_EXTRA = 1000
 TRAP_COST = 300
 SPAWN_TTL = 60  # saniye
 
@@ -47,6 +52,9 @@ def new_player():
         "tuzak": 0,
         "son_gunluk": 0,
         "son_calis": 0,
+        "son_balik": 0,
+        "son_maden": 0,
+        "gunluk_seri": 0,
     }
 
 
@@ -67,9 +75,17 @@ def daily(data, user_id, now=None):
     wait = DAILY_COOLDOWN - (now - player["son_gunluk"])
     if player["son_gunluk"] and wait > 0:
         raise ValueError(f"Günlük ödülünü zaten aldın. {format_wait(wait)} sonra tekrar gel.")
+    last = player["son_gunluk"]
+    if last and now - last < 48 * 3600:
+        player["gunluk_seri"] += 1
+    else:
+        player["gunluk_seri"] = 1
+    reward = DAILY_REWARD + min((player["gunluk_seri"] - 1) * DAILY_STREAK_BONUS, DAILY_STREAK_BONUS_MAX)
+    if player["gunluk_seri"] % 7 == 0:
+        reward += DAILY_STREAK_EXTRA
     player["son_gunluk"] = now
-    player["altin"] += DAILY_REWARD
-    return DAILY_REWARD
+    player["altin"] += reward
+    return reward
 
 
 def work(data, user_id, now=None):
@@ -80,6 +96,30 @@ def work(data, user_id, now=None):
         raise ValueError(f"Çalışma molası bitmedi. {format_wait(wait)} sonra tekrar dene.")
     reward = random.randint(100, 250)
     player["son_calis"] = now
+    player["altin"] += reward
+    return reward
+
+
+def fish(data, user_id, now=None):
+    now = time.time() if now is None else now
+    player = get_player(data, user_id)
+    wait = FISH_COOLDOWN - (now - player["son_balik"])
+    if player["son_balik"] and wait > 0:
+        raise ValueError(f"Oltan dinleniyor. {format_wait(wait)} sonra tekrar dene.")
+    reward = random.randint(60, 160)
+    player["son_balik"] = now
+    player["altin"] += reward
+    return reward
+
+
+def mine(data, user_id, now=None):
+    now = time.time() if now is None else now
+    player = get_player(data, user_id)
+    wait = MINE_COOLDOWN - (now - player["son_maden"])
+    if player["son_maden"] and wait > 0:
+        raise ValueError(f"Kazma dinleniyor. {format_wait(wait)} sonra tekrar dene.")
+    reward = random.randint(90, 220)
+    player["son_maden"] = now
     player["altin"] += reward
     return reward
 
@@ -176,6 +216,27 @@ def collection_value(player):
 
 def collection_count(player):
     return sum(player["hayvanlar"].values())
+
+
+def badges(player):
+    sonuc = []
+    count = collection_count(player)
+    value = collection_value(player)
+    if count >= 1:
+        sonuc.append("İlk Av")
+    if count >= 10:
+        sonuc.append("Avcı")
+    if count >= 25:
+        sonuc.append("Koleksiyoncu")
+    if value >= 5000:
+        sonuc.append("Efsane Avcısı")
+    if any(ANIMAL_INFO[name][0] == "mitik" for name in player["hayvanlar"]):
+        sonuc.append("Mitik Avcı")
+    if player["altin"] >= 10000:
+        sonuc.append("Zengin")
+    if player.get("gunluk_seri", 0) >= 7:
+        sonuc.append("Seri Oyuncu")
+    return sonuc
 
 
 def leaderboard(data, limit=10):

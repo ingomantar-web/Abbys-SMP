@@ -1,107 +1,88 @@
-# Abyss SMP Discord Botu
+# Abbys FC — Futbol Discord Botu
 
-Python ve discord.py ile yazılmış sunucu botu: sunucu bilgisi, kurallar, duyuru, destek talebi (ticket), kayıt, etkinlik, çekiliş, öneri/şikayet ve OwO tarzı hayvan yakalama + altın oyunu.
+Abbys SMP için yapılan bot **Abbys FC** futbol botuna çevrildi. Eski tüm ünlem (`!`) komutları ve eski slash komutları silindi. Artık **sadece slash komutları** var ve tüm cevaplar **PNG resim** olarak gönderilir.
 
-Bütün komut cevapları PNG resim olarak gönderilir. Resimler Pillow ile `render.py` içinde çizilir.
+## Gereksinimler
 
-## Kurulum
+- Python 3.10+ (bot-hosting.net'te Python 3.14)
+- `requirements.txt`: `discord.py>=2.3`, `pillow>=10.0`
+- Bot ortam değişkeni: `DISCORD_TOKEN`
 
-1. [Discord Developer Portal](https://discord.com/developers/applications) adresinde bir uygulama oluştur ve **Bot** sayfasından token al.
-2. **Bot** sayfasında **Message Content Intent** ayarını aç.
-3. Botu sunucuya davet et. Gerekli yetkiler: `Kanalları Yönet`, `Kanalları Gör`, `Mesaj Gönder`, `Bağlantı Yerleştir`, `Mesaj Geçmişini Oku`, `Dosya Ekle`, `Mesajları Yönet`, `Rolleri Yönet` (kayıt rolü için), `Herkesi Etiketle` (etkinlik için).
-4. Token'ı ortam değişkeni olarak ayarla:
+Botu yeni izinlerle yeniden davet et (Rolleri Yönet, Kanalları Yönet, Mesajları Yönet, Dosya Ekle, Gömme Bağlantı):
 
-   Linux/macOS:
-   ```bash
-   export DISCORD_TOKEN="tokenin"
-   ```
+```
+https://discord.com/oauth2/authorize?client_id=1538990806487146546&permissions=268692560&scope=bot
+```
 
-   Windows (PowerShell):
-   ```powershell
-   $env:DISCORD_TOKEN="tokenin"
-   ```
+## Kurulum (bot-hosting.net)
 
-5. Gerekli paketi kur ve botu başlat:
-
-   ```bash
-   pip install -r requirements.txt
-   python bot.py
-   ```
+1. Panelde **Pull** yap, sonra **Restart** et.
+2. Bot açılırken kendi profilini günceller: kullanıcı adı `abbys.fc`, avatar ve banner (`assets/avatar.png`, `assets/banner.png`). Botsuz API'de biyografi alanı yok; durum yazısı `Abbys Lig • /yardim` olur.
+3. Bot 5 uygulama emojisi ekler: `abbysball`, `abbystrophy`, `abbysboot`, `abbysglove`, `abbysfire`.
+4. Sunucuda yönetici olarak `/kurulum` yaz: `⚽ ABBYS LİG` kategorisi ve `⚽・lig`, `🏆・sonuçlar`, `📰・transferler`, `📊・istatistikler` kanalları açılır.
+5. Maç sonuçları için farklı kanal istersen: `/ayarla kanal:#kanal`.
 
 ## Komutlar
 
-Önek: `!`
-
-### Sunucu
+### Takım
 | Komut | Açıklama |
-| --- | --- |
-| `!yardim` | Komut listesi |
-| `!sunucu` | Sunucu bilgisi (IP, sürüm, üye sayısı) |
-| `!kurallar` | Sunucu kuralları |
-| `!kayit [mc-adin]` | Minecraft adıyla kayıt olur; ad yoksa kayıt bilgisini gösterir |
-| `!oneri <metin>` | Öneriyi öneri kanalına gönderir |
-| `!sikayet <metin>` | Şikayeti şikayet kanalına gönderir |
-| `!duyuru <metin>` | Duyuru gönderir (Sunucuyu Yönet yetkisi) |
-| `!ayarla <anahtar> <değer>` | Ayar kaydeder (Sunucuyu Yönet yetkisi) |
-| `!ticket-panel` | Destek paneli gönderir (Sunucuyu Yönet yetkisi) |
-| `!temizle <sayı>` | Son mesajları siler, 1-100 (Mesajları Yönet yetkisi) |
-| `!etkinlik <zaman> <konu>` | Etkinlik hatırlatması kurar (Sunucuyu Yönet yetkisi). `!etkinlik` tek başına bekleyen etkinlikleri listeler |
-| `!cekilis <süre> <ödül>` | Butonlu çekiliş başlatır (Sunucuyu Yönet yetkisi) |
+|---|---|
+| `/takim-kur isim` | Takım kurar. Takım rolü, kategori içinde `⚽・takim` metin kanalı ve `🔊 Takım Ses` kanalı otomatik açılır; izinler ayarlanır. Başlangıç bütçesi €15,00M. |
+| `/takimlar` | Tüm takımlar, puanlar ve bütçeler |
+| `/takim-bilgi takim` | Bütçe, maaş yükü, kadro değeri, güç, puan, kanal, rol |
+| `/takim-taktik takim dizilis stil` | Diziliş: 4-4-2, 4-3-3, 3-5-2, 5-3-2, 4-2-3-1. Stil: Hücum, Dengeli, Savunma |
+| `/kadro takim` | İlk 11 ve yedekler. Eksik yerler NPC oyuncularla dolar |
+| `/oyuncu-ekle üye pozisyon` | Başkan oyuncu ekler; takım rolü verilir, futbolcu kaydı açılır |
+| `/oyuncu-cikar üye` | Başkan oyuncuyu kadrodan çıkarır, rolü alınır |
+| `/takim-sil takim` | Yönetici takımı rolü ve kanalıyla siler |
 
-`!ayarla` anahtarları: `ip`, `surum`, `aciklama`, `ad`, `oneri #kanal`, `sikayet #kanal`, `personel @rol`, `uye @rol`.
-
-- `personel`: Destek talebi kanalını görebilen ve talebi kapatabilen rol. Ayarlıysa ticket mesajı `@everyone` yerine bu rolü etiketler.
-- `uye`: `!kayit` komutunda üyeye verilecek rol.
-
-Etkinlik zamanı: `20:00` (Türkiye saati, geçmişse yarın) ya da `30dk`, `2sa`, `1g` gibi süreler.
-
-### Oyun
+### Futbolcu
 | Komut | Açıklama |
-| --- | --- |
-| `!yakala` | Kanalda beliren hayvanı yakalar |
-| `!gunluk` | Günlük altın (24 saatte bir). Seri her gün +100 altın, en fazla +600. 7. günde ekstra 1000 altın |
-| `!calis` | 100-250 altın kazanır (1 saatte bir) |
-| `!balik` | 60-160 altın kazanır (30 dakikada bir) |
-| `!maden` | 90-220 altın kazanır (45 dakikada bir) |
-| `!cuzdan [@üye]` | Altın, tuzak ve hayvan sayısı |
-| `!ver @üye <miktar>` | Altın verir |
-| `!takas @üye <miktar>` | Takas teklifi gönderir. Alıcı butonla kabul veya reddeder. Teklif 5 dakika geçerli |
-| `!yazitura <miktar> [yazi\|tura]` | Yazı tura, 50/50 |
-| `!market` | Market |
-| `!satin-al tuzak` | Tuzak alır (300 altın) |
-| `!envanter [@üye]` | Envanter |
-| `!koleksiyon [@üye]` | Yakalanan hayvanlar |
-| `!sat <hayvan>` | Hayvanı altına çevirir |
-| `!profil [@üye]` | Oyuncu profili ve rozetler |
-| `!liderlik` | Altın sıralaması |
+|---|---|
+| `/profil [üye]` | Takım, pozisyon, genel güç, değer, maaş, maç, gol, asist, penaltı, özellikler |
+| `/antreman özellik` | 20 dakikada bir. Gelişme şansı özellik yükseldikçe düşer (99 sınır) |
+| `/penalti yön` | 5 dakikada bir. Şut ve kaleci gücüne göre gol olasılığı; gol atınca %12 Şut +1 |
+| `/mac rakip [taktik] [hizli]` | Canlı maç. 1 maç dakikası = 10 saniye (90 dakika = 15 dakika). `hizli:True` ise 1 dakika = 1 saniye |
 
-### Rozetler
-| Rozet | Koşul |
-| --- | --- |
-| İlk Av | 1+ hayvan |
-| Avcı | 10+ hayvan |
-| Koleksiyoncu | 25+ hayvan |
-| Efsane Avcısı | 5000+ altın değerinde koleksiyon |
-| Mitik Avcı | Mitik hayvan sahibi |
-| Zengin | 10000+ altın |
-| Seri Oyuncu | 7 günlük günlük seri |
+Değer ve maaş, genel güce göre otomatik hesaplanır. Antrenman, maç performansı (gol/asist) ve penaltı değer kasmanın yollarıdır. Yüksek değerlerde kasılma zorlaşır.
 
-### Hayvan yakalama
-Sohbet kanallarında ara sıra vahşi bir hayvan belirir. İlk `!yakala` yazan onu yakalamayı dener.
+### Transfer ve bütçe
+| Komut | Açıklama |
+|---|---|
+| `/transfer-teklif oyuncu takim ücret` | Başkan başka takımın oyuncusuna teklif gönderir. Satıcı başkan 5 dakika içinde butonla kabul/red eder. Kabulde rol değişir, bonservis bütçelere işlenir |
+| `/serbest-al oyuncu takim` | Serbest oyuncuyu alır. İmza parası = değerin üçte biri |
+| `/transfer-liste` | Serbest oyuncular |
+| `/butce-ekle takim miktar` | Yönetici bütçe ekler |
+| `/ver-deger üye özellik değer` | Yönetici özelliği anında ayarlar; değer ve maaş hemen güncellenir |
 
-| Nadirlik | Yakalama şansı | Örnek |
-| --- | --- | --- |
-| ⚪ Yaygın | %90 | Kedi, Köpek, Tavşan |
-| 🔵 Nadir | %70 | Tilki, Baykuş, Panda |
-| 🟣 Efsanevi | %45 | Kaplan, Kartal, Boz Ayı |
-| 🟡 Mitik | %25 | Ejderha, Anka Kuşu, Tek Boynuz |
+Her maçta oyuncu maaşları bütçeden düşer. Galibiyet €900K, beraberlik €350K, mağlubiyet €150K gelir getirir.
 
-Yakalama kaçarsa ve envanterinde tuzak varsa tuzak kullanılır.
+### Canlı maç
+- Maç; oyuncu özellikleri, diziliş ve taktiğe göre dakika dakika simüle edilir.
+- Kanalda canlı mesaj her 10 saniyede bir güncellenir: dakika, skor, gol/asist, kurtarış, kartlar, topla oynama.
+- Maç bitince sonuç ve istatistikler (şut, isabetli şut, kurtarış, korner, faul, kart, topla oynama, gelişim) sonuç kanalına PNG olarak gider.
+- Oyuncusu olmayan takımlar NPC futbolcularla oynar. NPC'ler takım adına göre hep aynı kadroyu verir.
 
-### Destek talebi
-Yetkili `!ticket-panel` yazar. Üye butona basınca bot özel bir `talep-<ad>` kanalı açar. Üye veya yetkili `Talebi Kapat` butonuyla kanalı siler. Her üyenin aynı anda en fazla bir açık talebi olur.
+### Lig ve ödüller
+| Komut | Açıklama |
+|---|---|
+| `/lig-tablosu` | Puan tablosu (galibiyet 3 puan) |
+| `/gol-kralligi` | En çok gol atanlar |
+| `/asist-kralligi` | En çok asist yapanlar |
+| `/altin-elden` | Kaleciler: temiz kale ve kurtarış |
+| `/ballondor` | Gol×5 + asist×3 + temiz kale×4 + kurtarış×0,08 + maç×0,25 + güç bonusu |
+| `/sezon-sifirla` | Yönetici: lig, maçlar ve istatistikleri sıfırlar; değerler ve bütçeler kalır |
+| `/yardim` | Tüm komutlar resimli kart |
 
-### Çekiliş
-`!cekilis 10dk Elmas kılıç` yazılır. Mesajdaki `Katıl` butonuna basanlar listeye girer. Süre bitince bot kazananı resimli kartla duyurur. Çekilişler `data.json` içinde tutulur, bot yeniden başlasa da devam eder.
+### Ayarlar
+| Komut | Açıklama |
+|---|---|
+| `/kurulum` | Kategori ve kanalları otomatik kurar (yönetici) |
+| `/ayarla kanal` | Maç sonuçları kanalı (yönetici) |
 
-Veriler `data.json` dosyasında tutulur.
+## Dosyalar
+- `bot.py` — slash komutları, rol/kanal kurulumu, canlı maç yayını, profil ve emoji
+- `football.py` — takım, oyuncu, antrenman, penaltı, maç simülasyonu, ödüller (Discord'suz)
+- `render.py` — PNG kart, tablo ve emoji resimleri
+- `storage.py` — `data.json` verisi
+- `assets/` — fontlar, avatar, banner, `make_assets.py`

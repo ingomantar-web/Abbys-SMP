@@ -12,12 +12,12 @@ def load():
             data = json.load(f)
     else:
         data = {}
-    data.setdefault("ekonomi", {})
-    data.setdefault("tickets", {})
-    data.setdefault("sunucular", {})
-    data.setdefault("kayitlar", {})
-    data.setdefault("etkinlikler", [])
-    data.setdefault("cekilisler", {})
+    data.setdefault("takimlar", {})      # sunucu id -> {takim_slug: takim}
+    data.setdefault("futbolcular", {})   # kullanici id -> futbolcu
+    data.setdefault("lig", {})           # sunucu id -> {takim_slug: puan tablosu}
+    data.setdefault("maclar", {})        # sunucu id -> [mac ozetleri]
+    data.setdefault("ayarlar", {})       # sunucu id -> {"sonuc_kanali": id, ...}
+    data.setdefault("meta", {})          # profil, emoji bilgileri
     return data
 
 

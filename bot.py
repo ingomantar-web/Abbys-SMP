@@ -1,5 +1,6 @@
 """Abyss SMP Discord botu: sunucu bilgisi, duyuru, destek talebi ve oyun."""
 
+import io
 import os
 import random
 import time
@@ -8,6 +9,7 @@ import discord
 from discord.ext import commands
 
 import game
+import render
 import storage
 
 PREFIX = "!"
@@ -484,18 +486,54 @@ async def profil(ctx, uye: discord.Member = None):
     await ctx.send(embed=embed)
 
 
+async def _avatar_bytes(user):
+    try:
+        return await user.display_avatar.replace(size=128, static_format="png").read()
+    except Exception:
+        return None
+
+
 @bot.command(name="liderlik", aliases=["top"])
 async def liderlik(ctx):
     data = storage.load()
     rows = game.leaderboard(data)
     if not rows or rows[0][1] == 0:
         return await ctx.send(embed=err("Henüz kimsenin altını yok. `!gunluk` ile başla."))
-    lines = []
-    medals = ["🥇", "🥈", "🥉"]
-    for i, (uid, altin) in enumerate(rows):
-        prefix = medals[i] if i < len(medals) else f"**{i + 1}.**"
-        lines.append(f"{prefix} <@{uid}> - {altin} altın")
-    await ctx.send(embed=info_embed("🏆 Altın Sıralaması", "\n".join(lines)))
+    items = []
+    for i, (uid, altin) in enumerate(rows, start=1):
+        member = None
+        user = None
+        try:
+            uid_int = int(uid)
+        except ValueError:
+            uid_int = None
+        if uid_int is not None:
+            if ctx.guild is not None:
+                member = ctx.guild.get_member(uid_int)
+            user = member or bot.get_user(uid_int)
+            if user is None:
+                try:
+                    user = await bot.fetch_user(uid_int)
+                except Exception:
+                    user = None
+        name = member.display_name if member is not None else (user.display_name if user else "Bilinmeyen oyuncu")
+        avatar = await _avatar_bytes(user) if user is not None else None
+        items.append({"rank": i, "name": name, "gold": altin, "avatar": avatar})
+    try:
+        png = render.leaderboard_image(items)
+    except Exception as exc:
+        print("liderlik resmi olusturulamadi:", repr(exc))
+        medals = ["🥇", "🥈", "🥉"]
+        lines = [
+            f"{medals[i] if i < 3 else f'**{i + 1}.**'} <@{uid}> - {altin} altın"
+            for i, (uid, altin) in enumerate(rows)
+        ]
+        return await ctx.send(embed=info_embed("🏆 Altın Sıralaması", "\n".join(lines)))
+    file = discord.File(io.BytesIO(png), filename="siralama.png")
+    embed = discord.Embed(title="🏆 Altın Sıralaması", color=EMBED_COLOR)
+    embed.set_image(url="attachment://siralama.png")
+    embed.set_footer(text="Abbys SMP • !liderlik")
+    await ctx.send(embed=embed, file=file)
 
 
 # ---------------------------------------------------------------- Hata yönetimi

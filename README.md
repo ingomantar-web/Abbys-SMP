@@ -54,7 +54,7 @@ Python ve discord.py ile yazılmış sunucu botu: sunucu bilgisi, kurallar, duyu
 | `!koleksiyon [@üye]` | Yakalanan hayvanlar |
 | `!sat <hayvan>` | Hayvanı altına çevirir |
 | `!profil [@üye]` | Oyuncu profili |
-| `!liderlik` | Altın sıralaması |
+| `!liderlik` | Altın sıralaması (resim olarak) |
 
 ### Hayvan yakalama
 Sohbet kanallarında ara sıra vahşi bir hayvan belirir. İlk `!yakala` yazan onu yakalamayı dener.

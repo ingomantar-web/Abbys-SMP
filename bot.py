@@ -39,7 +39,9 @@ async def _deliver(send, title, blocks, accent="blue", subtitle=None, view=None,
                    ephemeral=None, filename="abbysfc.png"):
     """Kart resmini hazırlar ve verilen send fonksiyonuyla gönderir. Hata olursa yazıya düşer."""
     color = discord.Color.from_rgb(*render.ACCENTS.get(accent, render.ACCENTS["blue"]))
-    kwargs = {"content": content, "view": view}
+    kwargs = {"content": content}
+    if view is not None:
+        kwargs["view"] = view
     if ephemeral is not None:
         kwargs["ephemeral"] = ephemeral
     try:

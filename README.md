@@ -86,3 +86,29 @@ Her maçta oyuncu maaşları bütçeden düşer. Galibiyet €900K, beraberlik �
 - `render.py` — PNG kart, tablo ve emoji resimleri
 - `storage.py` — `data.json` verisi
 - `assets/` — fontlar, avatar, banner, `make_assets.py`
+
+## Topluluk Botu (Ayrı Bot)
+
+`topluluk.py` ayrı bir bot olarak çalışır. Mevcut Abbys FC botunu değiştirmez. Kendi token'ı ve kendi veri dosyası (`topluluk_data.json`) vardır.
+
+### Komutlar (hepsi PNG resim cevaplar)
+
+- `/anket olustur` — soru ve `|` ile ayrılmış seçeneklerle anket açar. Butonla oy verilir. Anketi açan, oy verenler veya yöneticiler kapatabilir.
+- `/anket sonuc` — anket sonucunu resim olarak gösterir.
+- `/saka` — rastgele şaka.
+- `/yarisma` — butonlu bilgi yarışması.
+- `/etkinlik ekle` — yönetici etkinlik duyurusu yapar ve seçilen sürede bir hatırlatma kurar.
+- `/etkinlik liste` — yaklaşan etkinlikleri listeler.
+- `/etkinlik sil` — etkinliği iptal eder.
+- `/yardim` — komut listesi.
+
+### Kurulum
+
+1. Discord Developer Portal'da yeni bir uygulama/bot oluştur ve token'ını al.
+2. Bot-hosting.net'te ayrı bir sunucu aç.
+3. Çevre değişkenlerine `TOPLULUK_TOKEN` ekle. Abbys FC'nin `DISCORD_TOKEN` değerini buraya koyma.
+4. Başlangıç dosyasını (Startup File) `topluluk.py` yap. Dosyaları GitHub'dan çekmek için Pull yap.
+5. Botu davet et: `https://discord.com/oauth2/authorize?client_id=YENI_BOT_ID&permissions=2147485696&scope=bot+applications.commands`
+6. `/yardim` yazıp test et.
+
+Etkinlik hatırlatmaları 20 saniyede bir kontrol edilir. Bot yeniden başlasa da kayıtlı kalır. Anketler bot yeniden başlayınca butonları kullanılamaz. Sonuçlar `/anket sonuc` ile görülebilir.
